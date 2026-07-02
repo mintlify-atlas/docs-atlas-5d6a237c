@@ -1,7 +1,7 @@
 ---
 title: "Deploying Invitaciones Digitales via GitHub Actions and FTP"
 sidebarTitle: "Deployment"
-description: "Build the static export and deploy to the hosting server automatically on every push to master using the GitHub Actions FTP workflow."
+description: "Build the Next.js static export and deploy it automatically to the production FTP server on every push to master using the GitHub Actions workflow."
 ---
 
 Invitaciones Digitales uses a fully automated deployment pipeline: every push to the `master` branch triggers a GitHub Actions workflow that installs dependencies, runs `next build`, and uploads the resulting static files directly to the production web server over FTP. There is no manual step required after a code change is merged — the site is live within minutes.

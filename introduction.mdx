@@ -1,7 +1,7 @@
 ---
-title: "Invitaciones Digitales: Digital Invitation Platform Overview"
+title: "Invitaciones Digitales: Digital Invitation Platform"
 sidebarTitle: "Introduction"
-description: "Invitaciones Digitales is a Next.js static-export app that delivers fully personalized animated digital invitations for five event categories."
+description: "Invitaciones Digitales is a Next.js static-export app delivering fully personalized animated digital invitations for five event categories."
 ---
 
 Invitaciones Digitales is a Next.js 16 static-export platform that creates beautiful, fully animated digital invitations for Spanish-language celebrations. Each invitation is a standalone, personalized web experience — complete with photo galleries, countdown timers, RSVP sections, background music, and interactive maps — deployed and publicly accessible at [invitaciones.unaideamas.com](https://invitaciones.unaideamas.com).
@@ -51,14 +51,16 @@ Invitaciones Digitales is built on a carefully chosen set of libraries that hand
 | [@splidejs/react-splide](https://splidejs.com) | 0.7.x | Alternative carousel/slider |
 | [react-photo-album](https://react-photo-album.com) | 3.x | Responsive photo grid layouts |
 | [yet-another-react-lightbox](https://yet-another-react-lightbox.com) | 3.x | Full-screen image lightbox |
+| [react-spring-lightbox](https://github.com/tim-soft/react-spring-lightbox) | 1.x | Spring-animated image lightbox |
 | [NextUI](https://nextui.org) | 2.x | Accessible UI components |
 | [Flowbite / flowbite-react](https://flowbite.com) | 4.x / 0.12.x | Additional UI elements |
 | [Tailwind CSS](https://tailwindcss.com) | 3.x | Utility-first styling |
 | [Lenis](https://lenis.darkroom.engineering) | 1.x | Smooth scroll behavior |
-| [canvas-confetti / react-canvas-confetti](https://github.com/catdad/canvas-confetti) | 2.x | Celebratory confetti effects |
+| [react-canvas-confetti](https://github.com/ulitcos/react-canvas-confetti) | 2.x | Celebratory confetti effects |
 | [@number-flow/react](https://number-flow.barvian.me) | 0.6.x | Animated number counters |
 | [react-player](https://github.com/cookpete/react-player) | 2.x | Embedded video playback |
 | [react-icons](https://react-icons.github.io/react-icons/) | 5.x | Icon library |
+| [styled-components](https://styled-components.com) | 6.x | CSS-in-JS component styling |
 
 ## How It Works
 
@@ -68,7 +70,7 @@ Every invitation follows the same three-layer pattern:
 
 2. **Components** — Each invitation ships its own `components/` folder containing isolated section files (`Header.tsx`, `Ceremony.tsx`, `Gallery.tsx`, `Confirm.tsx`, etc.), a shared `Animations.ts` file with Framer Motion variants, and a `Fonts.ts` file for per-invitation `next/font` configurations.
 
-3. **Assets** — Images, audio files, and other media for each invitation are stored in `public/img/[category]/[name]/`. For example, all photos for `daniela` live in `public/img/quinces/daniela/`. Custom decorative fonts shared across invitations are placed in `public/fonts/`.
+3. **Assets** — Images, audio files, and other media for each invitation are stored in `public/img/[category]/[name]/`. For example, all photos for `daniela` live in `public/img/quinces/daniela/`. Background music tracks are stored in `public/media/`. Custom decorative fonts shared across invitations are placed in `public/fonts/`.
 
 At build time, Next.js crawls every route and emits a static HTML file for each one into the `out/` directory. The result is a zero-server deployment that can be hosted on any static CDN.
 

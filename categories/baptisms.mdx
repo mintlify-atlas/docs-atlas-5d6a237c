@@ -1,7 +1,7 @@
 ---
 title: "Baptism Invitations (Bautizos) — Structure and Examples"
 sidebarTitle: "Baptisms"
-description: "Baptism invitation routes under /bautizos/[name] include church location, godparents, gallery, and reception details for christening events."
+description: "Baptism invitation routes under /bautizos/[name] cover church ceremony, godparents, gallery, and reception details for christening celebrations."
 ---
 
 Baptism invitations on the platform celebrate the sacrament of Christian initiation with warm, devotional designs. Served under the `/bautizos/[name]` route, each christening invitation takes a different structural approach from the wedding and quinceañera categories: rather than using Splide's full-screen vertical slider, baptism pages render their sections as a single continuous scroll — a vertically stacked layout that guests read naturally from top to bottom. The designs lean into soft, joyful aesthetics with floral background images, golden confetti bursts on page load (using `react-canvas-confetti`), and pastel color palettes that reflect the tenderness of the occasion.
@@ -42,6 +42,9 @@ Baptism invitations are composed of stacked section components rendered sequenti
   <Step title="Confirm">
     An RSVP prompt for guests to confirm their attendance, linking to WhatsApp or a form, ensuring the hosts can plan catering and seating accurately.
   </Step>
+  <Step title="FloatingButton">
+    A persistent WhatsApp shortcut button anchored to the viewport, rendered alongside `AudioControl` outside the main content flow so it remains reachable at any scroll position.
+  </Step>
   <Step title="AudioControl">
     A floating button for background music playback control, consistent with the other invitation categories, allowing guests to enjoy a lullaby or gentle melody while browsing.
   </Step>
@@ -53,7 +56,7 @@ Baptism invitation designs reflect the religious and tender nature of the sacram
 
 - **Floral backgrounds** — the `annette` invitation uses `/img/bautizos/annette/background-floral.jpg` as a `bg-fixed bg-cover` background, creating a natural, garden-like atmosphere throughout the scroll.
 - **Soft color palettes** — invitations favor warm creams, blush pinks, sky blues, and gold tones rather than the bold or dark palettes sometimes used for quinceañera or celebration events.
-- **Confetti on load** — the `annette` page fires a gold `react-canvas-confetti` burst immediately on mount (`useEffect(() => { fire(); }, [])`) using golden hues (`#FFE400`, `#FFBD00`, `#E89400`, `#FFCA6C`, `#FDFFB8`) to simulate a joyful shower of golden petals greeting the guest.
+- **Confetti on load** — the `annette` page fires a `react-canvas-confetti` burst immediately on mount (`useEffect(() => { fire(); }, [])`) using golden hues (`"FFE400"`, `"FFBD00"`, `"E89400"`, `"FFCA6C"`, `"FDFFB8"`) to simulate a joyful shower of golden petals greeting the guest.
 - **No Splide slider** — unlike weddings and quinceañeras, baptism pages use a plain vertical scroll layout, making them feel more like a traditional printed invitation that you read through rather than a swiping experience.
 
 ## Asset Types Per Baptism Invitation

@@ -1,7 +1,7 @@
 ---
-title: "Wedding Invitations (Bodas) — Section Guide and Examples"
+title: "Wedding Invitations (Bodas) — Sections and Examples"
 sidebarTitle: "Weddings"
-description: "Wedding invitation routes live under /bodas/[couple]. Each features ceremony, reception, itinerary, dress code, gallery, and gift registry sections."
+description: "Wedding routes at /bodas/[couple] include ceremony, reception, itinerary, dress code, gallery, and gift registry in a full-screen Splide vertical layout."
 ---
 
 Wedding invitations in Invitaciones Digitales are organized under the `/bodas/[couple]` route, where each couple receives their own fully self-contained Next.js page. Every wedding invitation is a richly animated, vertically scrollable experience powered by Splide, presenting guests with a curated sequence of sections — from the opening ceremony details all the way through the gift registry and RSVP confirmation. Each invitation is built as a client-side `"use client"` page with a per-couple `styles.css` and custom Google Fonts selection to match the couple's aesthetic.
@@ -39,14 +39,14 @@ Each wedding invitation is composed of a series of full-viewport sections render
   <Step title="Reception">
     Shows the reception venue details — name, address, start time — along with a maps link, distinct from the ceremony location when applicable.
   </Step>
-  <Step title="Itinerary">
-    A chronological timeline of the event flow (cocktail hour, dinner, first dance, cake cutting, etc.) rendered as an animated ordered list.
-  </Step>
   <Step title="GodParents">
     Lists the padrinos and madrinas (godparents/sponsors) who are contributing to different aspects of the wedding, acknowledging their generosity.
   </Step>
   <Step title="DressCode">
     Communicates the expected attire and any color palette restrictions, often displayed with color swatches or descriptive text and icons.
+  </Step>
+  <Step title="Itinerary">
+    A chronological timeline of the event flow (cocktail hour, dinner, first dance, cake cutting, etc.) rendered as an animated ordered list.
   </Step>
   <Step title="Gallery">
     A photo carousel of the couple's engagement or pre-wedding session images, using Splide in horizontal mode nested inside the vertical main slider.
@@ -67,6 +67,8 @@ Each wedding invitation is composed of a series of full-viewport sections render
 The core layout of every wedding invitation uses `@splidejs/react-splide` in top-to-bottom (`ttb`) mode, giving guests a vertical scroll-through experience. The following is drawn directly from `diana-ernesto/components/Main.tsx`:
 
 ```tsx
+import { useEffect, useState } from "react";
+// @ts-ignore
 import { Splide, SplideSlide } from "@splidejs/react-splide";
 import Header from "./Header";
 import Presentation from "./Presentation";
@@ -79,40 +81,58 @@ import DressCode from "./DressCode";
 import GodParents from "./GodParents";
 import Confirm from "./Confirm";
 import AudioControl from "./AudioControl";
+import { motion } from "framer-motion";
 import "@splidejs/react-splide/css";
 
 export default function Main() {
+  const [open, setOpen] = useState(false);
+
+  // Auto-dismiss modal after 4 seconds, then mount the invitation
+  useEffect(() => {
+    setTimeout(() => {
+      setOpen(true);
+    }, 4000);
+  }, []);
+
   return (
-    <div className="max-w-3xl m-auto bg-cover bg-center shadow-large">
-      <Splide
-        aria-label="Diana & Ernesto"
-        options={{
-          rewind: true,
-          direction: "ttb",   // vertical top-to-bottom sliding
-          height: "100svh",   // each slide fills the full screen height
-          wheel: true,        // supports mouse-wheel navigation
-          releaseWheel: true,
-          type: "loop",
-          waitForTransition: true,
-          arrows: false,
-          classes: {
-            page: "splide__pagination__page custom-class-page",
-          },
-        }}
-      >
-        <SplideSlide><Header /></SplideSlide>
-        <SplideSlide><Presentation /></SplideSlide>
-        <SplideSlide><Ceremony /></SplideSlide>
-        <SplideSlide><Reception /></SplideSlide>
-        <SplideSlide><GodParents /></SplideSlide>
-        <SplideSlide><DressCode /></SplideSlide>
-        <SplideSlide><Itinerary /></SplideSlide>
-        <SplideSlide><Gallery /></SplideSlide>
-        <SplideSlide><Gifts /></SplideSlide>
-        <SplideSlide><Confirm /></SplideSlide>
-      </Splide>
-      {/* AudioControl floats outside the slider so it persists across all slides */}
-      <AudioControl />
+    <div className="max-w-3xl m-auto bg-[url('/img/bodas/diana-ernesto/background-main.jpg')] bg-cover bg-center shadow-large">
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1 }}
+        >
+          <Splide
+            aria-label="Diana & Ernesto"
+            options={{
+              rewind: true,
+              direction: "ttb",   // vertical top-to-bottom sliding
+              height: "100svh",   // each slide fills the full screen height
+              wheel: true,        // supports mouse-wheel navigation
+              releaseWheel: true,
+              type: "loop",
+              waitForTransition: true,
+              arrows: false,
+              classes: {
+                page: "splide__pagination__page custom-class-page",
+              },
+            }}
+          >
+            <SplideSlide><Header /></SplideSlide>
+            <SplideSlide><Presentation /></SplideSlide>
+            <SplideSlide><Ceremony /></SplideSlide>
+            <SplideSlide><Reception /></SplideSlide>
+            <SplideSlide><GodParents /></SplideSlide>
+            <SplideSlide><DressCode /></SplideSlide>
+            <SplideSlide><Itinerary /></SplideSlide>
+            <SplideSlide><Gallery /></SplideSlide>
+            <SplideSlide><Gifts /></SplideSlide>
+            <SplideSlide><Confirm /></SplideSlide>
+          </Splide>
+          {/* AudioControl floats outside the slider so it persists across all slides */}
+          <AudioControl />
+        </motion.div>
+      )}
     </div>
   );
 }
@@ -128,9 +148,9 @@ export default function Main() {
 
 ## Opening Modal Pattern
 
-Every wedding invitation implements a **dismissable opening modal** that fires automatically on first visit. The modal is rendered via `@nextui-org/react`'s `<Modal>` component with `isDismissable={false}` and `hideCloseButton={true}`, meaning guests must actively press the "Ver Invitación" button to enter. This pattern serves two purposes:
+Every wedding invitation implements a **timed opening modal** that fires automatically on first visit using `@nextui-org/react`'s `<Modal>` component with `isDismissable={false}` and `hideCloseButton={true}`. The modal displays for a fixed duration (e.g. 4 seconds for `diana-ernesto`), then auto-closes via `setTimeout` — after which `setOpen(true)` mounts the main Splide invitation inside a `framer-motion` fade-in wrapper.
 
-1. **Autoplay unlock** — most browsers block audio autoplay until a user gesture has occurred. The modal click provides that gesture, allowing the `AudioControl` component to start background music immediately after dismissal.
-2. **Anticipation** — the animated entrance of the couple's names (driven by `framer-motion`) creates a theatrical reveal before the invitation content loads.
+This pattern serves two purposes:
 
-The `Main` component is conditionally rendered with `{open && <Main />}`, so the heavy Splide slider and all section components are only mounted after the modal is dismissed, keeping the initial page load lean.
+1. **Gesture unlock** — the modal renders a "DESLIZA PARA VER EL CONTENIDO" message with an animated swipe-arrow SVG (`framer-motion` infinite loop), priming the guest before the invitation loads.
+2. **Deferred mount** — the heavy Splide slider and all section components are only mounted after the modal closes (`{open && <motion.div>...</motion.div>}`), keeping the initial page load lean.

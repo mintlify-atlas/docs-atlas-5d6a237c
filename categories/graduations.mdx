@@ -1,10 +1,12 @@
 ---
 title: "Graduation Invitations (Escolar) — School Events Guide"
 sidebarTitle: "Graduations"
-description: "School graduation invitation routes under /escolar/[name] cover primary schools, telebachilleratos, and COBAEV events with countdown timers and venue maps."
+description: "School graduation routes under /escolar/[name] cover kindergartens, primarias, telebachilleratos, and COBAEV events with countdown timers and venue maps."
 ---
 
-School graduation invitations on the platform serve the full spectrum of Mexico's educational levels — from kindergarten completions to COBAEV high-school graduations. All routes live under `/escolar/[name]`, where `[name]` is typically the school's official name or a short identifier. Like the quinceañera and wedding categories, escolar invitations use `@splidejs/react-splide` for slide-by-slide navigation, and each page opens with a full-screen opening modal that introduces the school, the generation cohort, and the ceremony date before admitting guests to the main invitation. The `cobaev-66` invitation, for example, uses a `size="full"` opening modal with a horizontal (`ltr`) Splide layout and six slides navigated with visible arrow buttons.
+School graduation invitations on the platform serve the full spectrum of Mexico's educational levels — from kindergarten completions to COBAEV high-school graduations. All routes live under `/escolar/[name]`, where `[name]` is typically the school's official name or a short identifier. Like the quinceañera and wedding categories, escolar invitations use `@splidejs/react-splide` for slide-by-slide navigation, and each page opens with a full-screen opening modal that introduces the school, the generation cohort, and the ceremony date before admitting guests to the main invitation.
+
+The `cobaev-66` invitation illustrates the pattern well: it uses a `size="full"` opening modal with a **horizontal** (`ltr`) Splide layout and six slides navigated with visible arrow buttons — a deliberate choice for an institutional event where guests may prefer left-to-right browsing over vertical swiping.
 
 ## Available Graduation Invitations
 
@@ -24,7 +26,7 @@ The following slugs currently exist under `/escolar/`:
 | `primaria-ignacio-altamirano` | Primaria | `/escolar/primaria-ignacio-altamirano` |
 | `primaria-netzahualcoyotl` | Primaria | `/escolar/primaria-netzahualcoyotl` |
 | `primaria-rosendo-leyva` | Primaria | `/escolar/primaria-rosendo-leyva` |
-| `ricardo-flores-magon` | Primaria/Telesecundaria | `/escolar/ricardo-flores-magon` |
+| `ricardo-flores-magon` | Escolar | `/escolar/ricardo-flores-magon` |
 | `telebachillerato-buena-vista` | Telebachillerato | `/escolar/telebachillerato-buena-vista` |
 | `telebachillerato-jacarandas` | Telebachillerato | `/escolar/telebachillerato-jacarandas` |
 | `telebachillerato-las-trancas` | Telebachillerato | `/escolar/telebachillerato-las-trancas` |
@@ -54,12 +56,41 @@ The `/escolar/` category spans Mexico's full public-education hierarchy:
     The ceremony venue — school auditorium, local stadium, or municipal event center — with an embedded or linked Google Maps view so parents and family members can navigate easily, especially for rural schools accessed via unfamiliar roads.
   </Step>
   <Step title="Gallery (Generation Photo)">
-    A group photo or individual portrait carousel of the graduating class, giving guests a visual connection to the students being celebrated. The `cobaev-66` opening modal uses a cropped generation photo as an `Avatar` component before the main invitation even loads.
+    A group photo or individual portrait carousel of the graduating class, giving guests a visual connection to the students being celebrated. The `cobaev-66` opening modal uses a cropped generation photo as a `@nextui-org/react` `Avatar` component before the main invitation even loads.
   </Step>
   <Step title="AudioControl">
     A floating music control button consistent with all other invitation categories, allowing guests to toggle a graduation-appropriate background track during their viewing.
   </Step>
 </Steps>
+
+## COBAEV-66 Splide Configuration
+
+The `cobaev-66` page uses a horizontal layout with six named slide components and a user-dismissable opening modal. This differs from wedding and quinceañera invitations, which use `direction: "ttb"` (vertical) and an auto-closing timed modal.
+
+```tsx
+<Splide
+  aria-label="COBAEV Plantel 66"
+  options={{
+    rewind: true,
+    direction: "ltr",      // horizontal left-to-right
+    height: "100svh",
+    releaseWheel: true,
+    type: "loop",
+    waitForTransition: true,
+    arrows: true,          // visible navigation arrows
+    classes: {
+      page: "splide__pagination__page custom-class-page",
+    },
+  }}
+>
+  <SplideSlide><SlideOne /></SplideSlide>
+  <SplideSlide><SlideTwo /></SplideSlide>
+  <SplideSlide><SlideThree /></SplideSlide>
+  <SplideSlide><SlideFour /></SplideSlide>
+  <SplideSlide><SlideFive /></SplideSlide>
+  <SplideSlide><SlideSix /></SplideSlide>
+</Splide>
+```
 
 <Note>
   The `/escolar/` directory does not currently contain an `escolar-2026/`

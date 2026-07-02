@@ -4,7 +4,7 @@ sidebarTitle: "Celebrations"
 description: "General celebration routes under /festejos/[name] support birthdays, themed parties like Halloween and Snow White, and other special events."
 ---
 
-The `/festejos/[name]` category is the platform's most creatively flexible section, housing themed party invitations that do not fit the sacramental or scholastic categories. Each invitation is a standalone creative project with a unique visual identity — Halloween-inspired gothic designs, fairy-tale princess aesthetics, Reyes Magos seasonal themes, and more. Like the other categories, every `festejos` invitation opens with a dismissable modal (using `@nextui-org/react`'s `<Modal>`) that previews the honoree's name, party date, and decorative motifs before guests enter the main invitation. All celebration pages include a `styles.css` and a layout file, making each one a fully encapsulated micro-site within the Next.js static export.
+The `/festejos/[name]` category is the platform's most creatively flexible section, housing themed party invitations that do not fit the sacramental or scholastic categories. Each invitation is a standalone creative project with a unique visual identity — Halloween-inspired gothic designs, fairy-tale princess aesthetics, Reyes Magos seasonal themes, and more. Like the other categories, every `festejos` invitation opens with a dismissable modal (using `@nextui-org/react`'s `<Modal>`) that auto-closes after a brief delay, revealing a Splide-powered invitation with a full-cover background image or layer. All celebration pages include a `styles.css` and a layout file, making each one a fully encapsulated micro-site within the Next.js static export.
 
 ## Available Celebration Invitations
 
@@ -23,48 +23,112 @@ The following slugs currently exist under `/festejos/`:
 
 The `festejos` category embraces creative variety that sets it apart from the more ceremonial invitation types:
 
-- **Halloween / Merlina (Jannia)** — inspired by Netflix's *Wednesday* / Merlina, this invitation uses deep purples, gothic star and bat motifs, spider-web SVG decorations, and a `verve` custom typeface loaded via `@font-face` in `styles.css`. The opening modal background includes a large illustrated star burst SVG rendered in translucent purple (`rgba(120, 71, 255, .2)`). The main page background is a fixed, full-cover image at `/img/festejos/jannia/background.jpg`.
+- **Halloween / Merlina (Jannia)** — inspired by Netflix's *Wednesday* / Merlina, this invitation uses a fixed full-cover `/img/festejos/jannia/background.jpg` for the main container, with a separate `bats-background.png` composited as an absolutely-positioned animated layer behind the Splide slider (using `framer-motion` variants). Three custom typefaces are loaded via `@font-face` in `styles.css`: `adelia`, `verve` (mapped to `Machinery.otf`), and `rumble` (mapped to `Rumble.otf`). The opening modal uses a `backdrop="transparent"` backdrop and auto-closes after 2 seconds.
 - **Snow White / Fairy Tale (kimberly-cristina, megan-guadalupe)** — princess party themes drawing from the Snow White aesthetic, with storybook-inspired typography, illustrated character assets, and warm jewel-tone color palettes.
 - **Reyes Magos / Three Kings (adriana)** — a seasonal celebration invitation themed around the January 6th Three Kings tradition, featuring crown motifs, star imagery, and the warm gold-and-deep-blue palette of the Epiphany holiday.
 
 ## Typical Sections for Celebrations
 
+The sections present in a `festejos` invitation vary by honoree. The `jannia` invitation, for example, includes the following Splide slides in order: **Header**, **Presentation**, **GodParents**, **Ceremony** (location), **Reception**, and **Gifts**. Not every celebration invitation includes an Itinerary or Gallery slide — these are added only where the event program or a photo session warrants it.
+
 <Steps>
   <Step title="Header">
-    The opening hero slide with the honoree's name rendered in the invitation's signature custom typeface, the party date, and a thematic decorative background or video loop that immediately communicates the party's creative concept.
+    The opening hero slide with the honoree's name rendered in the invitation's signature custom typeface, the party date, and a thematic decorative background that immediately communicates the party's creative concept.
   </Step>
   <Step title="Presentation">
     A personal welcome message from the hosts introducing the birthday person or event, styled with the invitation's color palette and animated entry effects.
   </Step>
-  <Step title="Location">
+  <Step title="GodParents">
+    A section acknowledging padrinos and madrinas who are sponsoring elements of the celebration, present in invitations such as `jannia` where sponsors contribute to the event.
+  </Step>
+  <Step title="Ceremony / Location">
     Party venue details — address, start time, and dress code if applicable — with a Google Maps link for guests who need directions to the celebration space.
   </Step>
-  <Step title="Itinerary">
-    The party program timeline: arrival, dinner, cake, games, or entertainment segments listed in chronological order with decorative time labels matching the invitation's theme.
+  <Step title="Reception">
+    A secondary location or post-ceremony details where applicable, providing address and arrival time for the main celebration space.
   </Step>
-  <Step title="Gallery">
-    A photo carousel featuring portraits of the honoree or styled shoot images that match the party theme (e.g. costumed photos for Halloween, princess-dress portraits for Snow White themes).
-  </Step>
-  <Step title="Confirm">
-    An RSVP prompt linking to WhatsApp or a form so the hosts can manage headcount for catering and party favors.
+  <Step title="Gifts">
+    Gift table (mesa de regalos) or bank transfer information so guests can contribute to the honoree, present in invitations like `jannia`.
   </Step>
   <Step title="AudioControl">
     A persistent floating music button that lets guests play or pause a themed background track — a spooky melody for Halloween, a fairy-tale orchestral piece for Snow White themes.
   </Step>
 </Steps>
 
+## Jannia (Halloween) — Main Layout Example
+
+The following is drawn directly from `src/app/festejos/jannia/components/Main.tsx` and shows how the bats background layer is composited behind the Splide slider:
+
+```tsx
+export default function Main() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    // Auto-close modal after 2 seconds, then mount invitation
+    setTimeout(() => {
+      setOpen(true);
+    }, 2000);
+  }, []);
+
+  return (
+    <div
+      className="max-w-3xl m-auto shadow-large bg-[url('/img/festejos/jannia/background.jpg')] bg-center bg-cover bg-fixed"
+      style={{ backgroundColor: "#f4f3e1" }}
+    >
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1 }}
+          className="relative overflow-clip"
+        >
+          <Splide
+            aria-label="Sarang"
+            options={{
+              rewind: true,
+              direction: "ttb",
+              height: "100svh",
+              wheel: true,
+              releaseWheel: true,
+              type: "loop",
+              waitForTransition: true,
+              arrows: false,
+              classes: {
+                page: "splide__pagination__page custom-class-page",
+              },
+            }}
+            className="z-10"
+          >
+            <SplideSlide><Header splide={splide} /></SplideSlide>
+            <SplideSlide><Presentation /></SplideSlide>
+            <SplideSlide><GodParents /></SplideSlide>
+            <SplideSlide><Ceremony /></SplideSlide>
+            <SplideSlide><Reception /></SplideSlide>
+            <SplideSlide><Gifts /></SplideSlide>
+          </Splide>
+          <AudioControl />
+          {/* Bats layer composited behind the slider */}
+          <motion.div
+            className="bg-[url('/img/festejos/jannia/bats-background.png')] bg-cover bg-bottom absolute inset-0 z-0"
+            variants={animation05}
+            initial="hidden"
+            whileInView="visible"
+          />
+        </motion.div>
+      )}
+    </div>
+  );
+}
+```
+
 <Tip>
-  Themed celebration invitations use **theme-specific asset filenames** that signal their visual concept at a glance. For example, a Halloween invitation may include `bats-background.png` or a full-bleed spider-web texture, while a Snow White fairy-tale invitation loads `snow-white.png` as a character illustration asset. Store these in `public/img/festejos/[name]/` alongside other per-invitation assets, keeping each invitation's resources self-contained and easy to locate.
+  Themed celebration invitations use **theme-specific asset filenames** that signal their visual concept at a glance. For example, the `jannia` Halloween invitation uses a `bats-background.png` layer composited via absolute positioning behind the Splide slider, while a Snow White fairy-tale invitation loads character illustration assets. Store these in `public/img/festejos/[name]/` alongside other per-invitation assets, keeping each invitation's resources self-contained and easy to locate.
 </Tip>
 
 <Note>
-  Celebration invitations frequently use **video backgrounds** (`.mp4` files) in
-  their assets folder to create looping animated scenes — a crackling fire for a
-  Halloween party, falling snowflakes for a winter theme, or floating bubbles for
-  a princess event. These videos are referenced via the `<video>` element inside
-  the `Header` or `Main` component with `autoPlay`, `muted`, `loop`, and
-  `playsInline` attributes to ensure silent autoplay on mobile devices. The video
-  asset path follows the convention `public/img/festejos/[name]/background.mp4`,
-  consistent with the static image background path used by non-video invitations
-  like `jannia` (`background.jpg`).
+  The `jannia` invitation's `styles.css` loads three custom typefaces via
+  `@font-face`: `adelia` (from `adelia.ttf`), `verve` (from `Machinery.otf`),
+  and `rumble` (from `Rumble.otf`). These are referenced directly in component
+  `style` props as `fontFamily: "verve"` or `fontFamily: "rumble"` to achieve
+  the gothic party aesthetic without relying on Google Fonts.
 </Note>

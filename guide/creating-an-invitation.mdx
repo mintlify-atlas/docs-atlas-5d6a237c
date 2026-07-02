@@ -1,7 +1,7 @@
 ---
-title: "Creating a New Invitation from Scratch"
+title: "Scaffold a New Invitation: Routes, Components, and Assets"
 sidebarTitle: "New Invitation"
-description: "Step-by-step guide to scaffolding a new digital invitation: create the route, add section components, wire up assets, and test locally."
+description: "Step-by-step guide to scaffolding a new digital invitation in Next.js: create the route, build section components, add assets, and run locally."
 ---
 
 Every invitation in this platform lives at a dedicated Next.js app-router route. The workflow is always the same: pick a category namespace, scaffold the directory, create a `layout.tsx` for SEO metadata, build your section components, and drop your assets into `public/`. The sections are client components powered by Framer Motion and assembled by a central `Main.tsx` that wires them into a vertical scroll-snap slider via Splide.
@@ -194,55 +194,132 @@ Use `animation01`–`animation06` as-is or add your own numbered variants follow
 </Step>
 
 <Step title="Create Main.tsx">
-`Main.tsx` is the heart of the invitation. It imports every section and renders them as individual slides inside a Splide vertical slider, with `AudioControl` floating above the slides.
+`Main.tsx` is the heart of the invitation. It imports every section component and renders them as individual slides inside a Splide vertical slider, with `AudioControl` floating above. It also shows a brief swipe-hint modal on first mount, then fades in the slider once the hint dismisses.
 
 ```tsx
 // src/app/quinces/daniela/components/Main.tsx
-"use client";
-
+import { useEffect, useState } from "react";
+// @ts-ignore
+import { Splide, SplideSlide } from "@splidejs/react-splide";
 import Header from "./Header";
+import Presentation from "./Presentation";
 import Ceremony from "./Ceremony";
 import Reception from "./Reception";
 import GodParents from "./GodParents";
 import Gallery from "./Gallery";
 import Gifts from "./Gifts";
 import Confirm from "./Confirm";
-import AudioControl from "./AudioControl";
-// @ts-ignore
-import { Splide, SplideSlide } from "@splidejs/react-splide";
+import { Modal, ModalBody, ModalContent, useDisclosure } from "@nextui-org/react";
+import { motion } from "framer-motion";
+import { oswald } from "./Fonts";
 import "@splidejs/react-splide/css";
+import { animation05 } from "./Animations";
+import AudioControl from "./AudioControl";
+
+const ModalInstructions = ({
+  isOpen,
+  onOpenChange,
+}: {
+  isOpen: boolean;
+  onOpenChange: () => void;
+}) => (
+  <Modal
+    isOpen={isOpen}
+    onOpenChange={onOpenChange}
+    size="xs"
+    placement="center"
+    backdrop="blur"
+    className="bg-white/0 shadow-none"
+    hideCloseButton={true}
+    isDismissable={false}
+  >
+    <ModalContent>
+      {() => (
+        <ModalBody>
+          {/* animated swipe arrow SVG */}
+          <p className={`${oswald.className} text-white text-2xl text-center mt-5`}>
+            DESLIZA PARA VER EL CONTENIDO
+          </p>
+        </ModalBody>
+      )}
+    </ModalContent>
+  </Modal>
+);
 
 export default function Main() {
+  const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    onOpen();
+    setTimeout(() => {
+      onClose();
+      setOpen(true);
+    }, 2000);
+  }, []);
+
   return (
     <div className="max-w-3xl m-auto bg-[url('/img/quinces/[name]/background-main.jpg')] bg-center bg-cover bg-fixed shadow-large">
-      <Splide
-        aria-label="[Name]"
-        options={{
-          rewind: true,
-          direction: "ttb",
-          height: "100svh",
-          wheel: true,
-          releaseWheel: true,
-          type: "loop",
-          waitForTransition: true,
-          arrows: false,
-        }}
-      >
-        <SplideSlide><Header /></SplideSlide>
-        <SplideSlide><Ceremony /></SplideSlide>
-        <SplideSlide><Reception /></SplideSlide>
-        <SplideSlide><GodParents /></SplideSlide>
-        <SplideSlide><Gallery /></SplideSlide>
-        <SplideSlide><Gifts /></SplideSlide>
-        <SplideSlide><Confirm /></SplideSlide>
-      </Splide>
-      <AudioControl />
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1 }}
+          className="relative overflow-clip"
+        >
+          <Splide
+            aria-label="[Name]"
+            options={{
+              rewind: true,
+              direction: "ttb",
+              height: "100svh",
+              wheel: true,
+              releaseWheel: true,
+              type: "loop",
+              waitForTransition: true,
+              arrows: false,
+              classes: {
+                page: "splide__pagination__page custom-class-page",
+              },
+            }}
+            className="z-10"
+          >
+            <SplideSlide><Header /></SplideSlide>
+            <SplideSlide><Presentation /></SplideSlide>
+            <SplideSlide><Ceremony /></SplideSlide>
+            <SplideSlide><Reception /></SplideSlide>
+            <SplideSlide><GodParents /></SplideSlide>
+            <SplideSlide><Gallery /></SplideSlide>
+            <SplideSlide><Gifts /></SplideSlide>
+            <SplideSlide><Confirm /></SplideSlide>
+          </Splide>
+          <AudioControl />
+          <motion.div
+            className="bg-[url('/img/quinces/[name]/header-01.png')] bg-cover bg-bottom absolute inset-0 z-0"
+            variants={animation05}
+            initial="hidden"
+            whileInView="visible"
+          />
+          <motion.div
+            className="bg-[url('/img/quinces/[name]/header-02.png')] bg-cover bg-bottom absolute inset-0 z-0"
+            variants={animation05}
+            initial="hidden"
+            whileInView="visible"
+          />
+        </motion.div>
+      )}
+      <ModalInstructions isOpen={isOpen} onOpenChange={onOpenChange} />
     </div>
   );
 }
 ```
 
-Adjust the `SplideSlide` list to match the sections you actually created. Remove slides for sections you skipped.
+Key points:
+- `ModalInstructions` is an internal modal that auto-dismisses after 2 seconds, prompting the guest to swipe.
+- The `open` state gate (`{open && ...}`) ensures the Splide slider only mounts after the hint dismisses.
+- `classes.page` passes a custom CSS class to Splide pagination dots, styled via `styles.css`.
+- The two decorative `motion.div` overlays (`header-01.png`, `header-02.png`) sit behind the slider at `z-0`.
+- Adjust the `SplideSlide` list to match the sections you created. Remove slides for sections you skipped.
 </Step>
 
 <Step title="Create page.tsx">
@@ -276,7 +353,7 @@ const ModalOpening = ({
     <ModalContent>
       {(onClose) => (
         <>
-          <ModalHeader>
+          <ModalHeader className="flex flex-col gap-1">
             <motion.h1
               className={`${playFair.className} text-2xl flex items-center justify-center text-zinc-600 z-20`}
               variants={animation01} initial="hidden" whileInView="visible"

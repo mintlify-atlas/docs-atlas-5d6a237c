@@ -1,5 +1,5 @@
 ---
-title: "Framer Motion Animations — Entrance Effects and Scroll Triggers"
+title: "Framer Motion Animations — Variants and Scroll Triggers"
 sidebarTitle: "Animations"
 description: "Every invitation section uses Framer Motion animation variants defined in Animations.ts. Learn the preset variants and how to apply them to new components."
 ---
@@ -90,7 +90,7 @@ export const animation07 = {
 | `animation03` | `y: 100, opacity: 0` | `y: 0, opacity: 1` | Ease, delay 0.8 s — slides up from below |
 | `animation04` | `y: -100, opacity: 0` | `y: 0, opacity: 1` | Ease, delay 1 s — drops down from above |
 | `animation05` | `scale: 2, opacity: 0` | `scale: 1, opacity: 1` | Slow 2 s zoom-out — ideal for background photos |
-| `animation06` | `opacity: 0, scale: 0` | `opacity: 1, scale: 1` | Ease, delay 0.6 s — slightly earlier than animation01 |
+| `animation06` | `opacity: 0, scale: 0` | `opacity: 1, scale: 1` | Ease, delay 0.6 s — scale-in with a 0.2 s later start than animation01 |
 | `animation07` | `scale: 0, opacity: 0` | `scale: 1, opacity: 1` | Ease, 1 s — no delay, immediate pop |
 
 ## The `variants` / `initial` / `whileInView` Pattern
@@ -231,7 +231,7 @@ Each section then implicitly snaps because the browser aligns full-viewport-heig
 Scroll-based invitations wrap the entire page in a `SmoothScroll` component that configures [Lenis](https://github.com/darkroomengineering/lenis) for buttery smooth wheel and touch scrolling.
 
 ```tsx
-// src/app/components/SmoothScroll.tsx
+// src/components/SmoothScroll.tsx
 "use client";
 
 import { ReactLenis } from "lenis/react";

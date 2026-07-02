@@ -1,14 +1,14 @@
 ---
 title: "Routing Conventions — URL Structure and App Router Layout"
 sidebarTitle: "Routing"
-description: "How Invitaciones Digitales uses Next.js App Router conventions for invitation URLs, layout nesting, and per-invitation metadata."
+description: "How Invitaciones Digitales uses Next.js App Router conventions to organise invitation URLs by category, nest layouts, and inject per-invitation metadata."
 ---
 
 Invitaciones Digitales uses the Next.js App Router to organise every digital invitation under a clear, category-based URL structure. Each invitation lives in its own directory inside `src/app/`, inherits styles and providers from parent layouts, and exports its own metadata so that social-media previews (Open Graph cards, favicons) reflect the specific event being celebrated. Because the project is a static export, every URL is pre-built at compile time — there is no server resolving routes dynamically.
 
 ## URL structure
 
-Invitations are grouped into five category namespaces, each representing a type of celebration. Every individual invitation occupies a unique slug beneath its category:
+Invitations are grouped into six category namespaces, each representing a type of celebration. Every individual invitation occupies a unique slug beneath its category:
 
 <CardGroup cols={2}>
   <Card title="/bodas/[couple]/" icon="rings-wedding">
@@ -23,6 +23,9 @@ Invitations are grouped into five category namespaces, each representing a type 
   <Card title="/escolar/[name]/" icon="graduation-cap">
     School / graduation invitations. Example: `/escolar/cobaev-66/`
   </Card>
+  <Card title="/escolar-2026/[name]/" icon="graduation-cap">
+    2026 graduating-class invitations. Example: `/escolar-2026/primaria-netzahualcoyotl/`
+  </Card>
   <Card title="/festejos/[name]/" icon="party-horn">
     General celebration invitations. Example: `/festejos/jannia/`
   </Card>
@@ -35,20 +38,35 @@ src/app/
 ├── layout.tsx                        # Root layout (all routes)
 ├── page.tsx                          # Homepage
 ├── bodas/
-│   ├── layout.tsx                    # Bodas category layout
+│   ├── layout.tsx                    # Bodas category layout + metadata
 │   ├── page.tsx                      # /bodas/ landing page
 │   └── diana-ernesto/
 │       ├── layout.tsx                # Diana & Ernesto metadata
 │       └── page.tsx                  # The invitation page itself
 ├── quinces/
-│   ├── layout.tsx                    # Quinces category layout
+│   ├── layout.tsx                    # Quinces category layout + metadata
 │   ├── page.tsx                      # /quinces/ landing page
 │   └── daniela/
 │       ├── layout.tsx                # Daniela metadata
 │       └── page.tsx
 ├── bautizos/
+│   ├── layout.tsx                    # Bautizos category layout + metadata
+│   ├── page.tsx                      # /bautizos/ landing page
+│   └── annette/
+│       ├── layout.tsx                # Annette metadata
+│       └── page.tsx
 ├── escolar/
+│   └── cobaev-66/
+│       ├── layout.tsx                # COBAEV-66 metadata
+│       └── page.tsx
+├── escolar-2026/
+│   └── primaria-netzahualcoyotl/
+│       ├── layout.tsx                # Primaria Netzahualcóyotl metadata
+│       └── page.tsx
 └── festejos/
+    └── jannia/
+        ├── layout.tsx                # Jannia metadata
+        └── page.tsx
 ```
 
 ---
@@ -123,7 +141,7 @@ Key decisions in the root layout:
 
 ### 2. Category layout
 
-Each category directory (`bodas/`, `quinces/`, etc.) may contain its own `layout.tsx` for category-level concerns — for example, adding a category-scoped context provider or analytics wrapper. Category layouts sit between the root layout and the per-invitation layout in the render tree.
+The `bodas/`, `quinces/`, and `bautizos/` category directories each contain a `layout.tsx` that exports category-level metadata (title, Open Graph image, description) and renders its children unchanged. The `escolar/`, `escolar-2026/`, and `festejos/` directories currently have no category-level layout — per-invitation metadata is set entirely by each invitation's own `layout.tsx`. Category layouts sit between the root layout and the per-invitation layout in the render tree.
 
 ### 3. Per-invitation layout
 
@@ -184,7 +202,7 @@ This directory-based structure means the FTP server can serve any URL without an
 
 ## Category index pages
 
-Each category directory contains a `page.tsx` alongside its invitation subdirectories:
+Some category directories contain a root `page.tsx` that renders a landing page for that event type. Currently `bodas/`, `quinces/`, and `bautizos/` have one; `escolar/`, `escolar-2026/`, and `festejos/` contain only individual invitation subdirectories.
 
 ```
 src/app/
@@ -196,9 +214,19 @@ src/app/
 │   ├── page.tsx          # Renders at /quinces/
 │   └── daniela/
 │       └── page.tsx      # Renders at /quinces/daniela/
+├── bautizos/
+│   ├── page.tsx          # Renders at /bautizos/
+│   └── annette/
+│       └── page.tsx      # Renders at /bautizos/annette/
+├── escolar/
+│   └── cobaev-66/
+│       └── page.tsx      # Renders at /escolar/cobaev-66/
+└── festejos/
+    └── jannia/
+        └── page.tsx      # Renders at /festejos/jannia/
 ```
 
-These category `page.tsx` files serve as landing pages for each event type. They can display a gallery or index of all available invitations in that category, or act as a promotional page for new clients.
+Category `page.tsx` landing pages can display a gallery or index of all available invitations in that category, or act as a promotional page for new clients. To add a root index page for a category that lacks one, create `src/app/<category>/page.tsx` and add a matching `layout.tsx` for its metadata.
 
 <Tip>
   The `scrollSnapType: "y mandatory"` style on the root `<html>` element is what makes each full-height section of an invitation snap cleanly into view. Each content section in a `page.tsx` is sized to `100svh` (100% of the small viewport height, correctly accounting for mobile browser chrome). As the user scrolls, the browser snaps to the next section automatically — creating the signature full-screen, slide-like experience of each invitation.

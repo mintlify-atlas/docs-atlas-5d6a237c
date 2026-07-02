@@ -1,7 +1,7 @@
 ---
-title: "Project Structure and Directory Layout"
+title: "Project Structure: App Routes, Components, and Assets"
 sidebarTitle: "Project Structure"
-description: "Understand how the Invitaciones Digitales repository is organized — routes, components, assets, and configuration files."
+description: "Understand how the Invitaciones Digitales repository is organized — App Router routes, per-invitation components, public assets, and configuration files."
 ---
 
 The Invitaciones Digitales repository follows the Next.js App Router convention, with all application code under `src/` and all static assets under `public/`. Each event category maps to a top-level route folder inside `src/app/`, and every individual invitation is a self-contained sub-directory within its category. Configuration files (`next.config.js`, `tailwind.config.ts`, `tsconfig.json`) live at the project root alongside `package.json`.
@@ -12,12 +12,12 @@ The Invitaciones Digitales repository follows the Next.js App Router convention,
 invitations/
 ├── src/
 │   ├── app/
-│   │   ├── bautizos/        # Baptism invitations
-│   │   ├── bodas/           # Wedding invitations
-│   │   ├── escolar/         # School graduation invitations
-│   │   ├── escolar-2026/    # 2026 school graduations
-│   │   ├── festejos/        # General celebration invitations
-│   │   ├── quinces/         # Quinceañera invitations
+│   │   ├── bautizos/        # Baptism invitations (has layout.tsx + page.tsx)
+│   │   ├── bodas/           # Wedding invitations (has layout.tsx + page.tsx)
+│   │   ├── escolar/         # School graduation invitations (individual routes only)
+│   │   ├── escolar-2026/    # 2026 school graduations (individual routes only)
+│   │   ├── festejos/        # General celebration invitations (individual routes only)
+│   │   ├── quinces/         # Quinceañera invitations (has layout.tsx + page.tsx)
 │   │   ├── globals.css
 │   │   ├── layout.tsx       # Root layout with Providers & SmoothScroll
 │   │   ├── page.tsx         # Landing/homepage
@@ -26,12 +26,14 @@ invitations/
 │       └── SmoothScroll.tsx
 ├── public/
 │   ├── fonts/               # Custom decorative fonts (.otf, .ttf)
-│   └── img/                 # Per-invitation image assets
-│       ├── bautizos/
-│       ├── bodas/
-│       ├── escolar/
-│       ├── festejos/
-│       └── quinces/
+│   ├── img/                 # Per-invitation image assets
+│   │   ├── bautizos/
+│   │   ├── bodas/
+│   │   ├── escolar/
+│   │   ├── escolar-2026/
+│   │   ├── festejos/
+│   │   └── quinces/
+│   └── media/               # Shared audio tracks (.mp3)
 ├── next.config.js
 ├── tailwind.config.ts
 ├── tsconfig.json
@@ -49,11 +51,7 @@ The root `<html>` element sets `lang="es"` (all content is in Spanish) and enabl
 
 ### Category-level routes
 
-Each category directory (e.g., `src/app/bodas/`) contains:
-
-- A `layout.tsx` for any category-wide layout needs.
-- A `page.tsx` that serves as a category index (listing or redirect).
-- One sub-directory per individual invitation.
+Some category directories include a `layout.tsx` and `page.tsx` at the category level (`bautizos`, `bodas`, `quinces`), while others (`escolar`, `escolar-2026`, `festejos`) contain only individual invitation sub-directories with no category-level index page. Every category directory holds one sub-directory per individual invitation.
 
 ## Per-Invitation Structure
 
@@ -162,6 +160,16 @@ public/img/quinces/daniela/
 
 Inside that folder you will typically find hero images, gallery photos, and any background textures specific to that invitation. File names are referenced directly inside the invitation's component files.
 
+### Background music
+
+Audio tracks shared across invitations are stored in:
+
+```text
+public/media/
+```
+
+Individual invitation components reference these tracks by their absolute path (e.g., `/media/a_thousand_years.mp3`) and play them through an `AudioControl` toggle button.
+
 ### Shared fonts
 
 Custom decorative fonts (`.otf`, `.ttf`) that are used across multiple invitations are stored in:
@@ -173,10 +181,9 @@ public/fonts/
 These are loaded via `next/font/local` in each invitation's `Fonts.ts` file, which constructs the proper `FontFace` configuration pointing to the `/fonts/` path.
 
 <Note>
-  The `escolar-2026` directory mirrors the layout and component structure of
-  `escolar` exactly, providing a dedicated namespace for the upcoming 2026
+  The `escolar-2026` directory provides a dedicated namespace for upcoming 2026
   academic-year graduation ceremonies. New school invitations for 2026 should
   be added under `src/app/escolar-2026/[school-name]/` and their assets placed
-  in `public/img/escolar/[school-name]/` following the same conventions as the
-  current `escolar` category.
+  in `public/img/escolar-2026/[school-name]/` following the same conventions as
+  the current `escolar` category.
 </Note>

@@ -1,7 +1,7 @@
 ---
-title: "Quinceañera Invitations (XV Años) — Features and Examples"
+title: "Quinceañera Invitations (XV Años) — Sections & Examples"
 sidebarTitle: "Quinceañeras"
-description: "Quinceañera invitation routes under /quinces/[name] include godparents, waltz itinerary, dress code, gallery, and RSVP confirmation."
+description: "Quinceañera routes under /quinces/[name] include godparents, waltz itinerary, dress code, photo gallery, and RSVP confirmation in a Splide slider."
 ---
 
 Quinceañera invitations — commonly known as XV Años invitations — are among the most elaborate designs on the platform. Served under the `/quinces/[name]` route, each invitation celebrates the coming-of-age milestone with rich animations, full-screen photographic backgrounds, and a carefully ordered narrative of the evening's program. Like wedding invitations, XV Años pages are client-rendered, use Splide for vertical section navigation, and feature per-honoree custom fonts, color palettes, and `styles.css` overrides.
@@ -33,7 +33,7 @@ Each Quinceañera invitation is composed of the following full-screen Splide sec
 
 <Steps>
   <Step title="Header">
-    The hero slide showing the honoree's name in a large decorative typeface alongside the "XV Años" / "Mis Quince" tagline, her portrait photo, and the event date — the first thing guests see after dismissing the opening modal.
+    The hero slide showing the honoree's name in a large decorative typeface alongside the "XV Años" / "Mis Quince" tagline, her portrait photo, and the event date — the first thing guests see after the opening modal closes.
   </Step>
   <Step title="Presentation">
     A personal message or dedication from the quinceañera and her parents, animated with `framer-motion` stagger effects and styled with the honoree's signature color palette.
@@ -99,7 +99,7 @@ const itinerary = [
 ];
 ```
 
-This array is iterated inside a `motion.ol` component with `staggerChildren` so each timeline entry fades and slides in sequentially as the guest scrolls to the Itinerary slide. Each item renders a butterfly icon (`PiButterflyThin` from `react-icons/pi`) alongside the time and event name, styled using the `Oswald` Google Font and a custom `rouge` typeface loaded via a CSS `@font-face` declaration in `styles.css`.
+This array is iterated inside a `motion.ol` component with `staggerChildren` so each timeline entry fades and slides in sequentially as the guest scrolls to the Itinerary slide. Each item renders a butterfly icon (`PiButterflyThin` from `react-icons/pi`) alongside the time and event name. The time label uses a custom `adelia` typeface (loaded via `@font-face` in `styles.css`), while the event name uses the `Oswald` Google Font. The entire section is wrapped in a blurred `@nextui-org/react` `<Card>` component with `isBlurred` and `bg-background/5` for a glassmorphism effect.
 
 <Tip>
   The `FloatingButton` component provides a **persistent WhatsApp contact button**

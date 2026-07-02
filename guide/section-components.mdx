@@ -1,13 +1,13 @@
 ---
-title: "Section Component Reference — Props, Patterns, and Composition"
+title: "Section Components: Reference for Every Invitation Block"
 sidebarTitle: "Section Reference"
-description: "Detailed reference for all invitation section components: Header, Ceremony, Reception, Itinerary, Gallery, GodParents, DressCode, Gifts, Confirm, and AudioControl."
+description: "Reference for every invitation section component: Header, Ceremony, GodParents, DressCode, Confirm, and AudioControl, with real source code snippets."
 ---
 
-Section components are the building blocks of every invitation. Each one represents a single full-height slide in the vertical Splide carousel. They are all declared as `'use client'` components — no props are passed in from outside; all event-specific data (names, dates, addresses, phone numbers) is hardcoded directly inside the component. This keeps the component tree simple and makes copying/editing an invitation a straightforward find-and-replace operation.
+Section components are the building blocks of every invitation. Each one represents a single full-height slide in the vertical Splide carousel. No props are passed in from outside — all event-specific data (names, dates, addresses, phone numbers) is hardcoded directly inside the component. This keeps the component tree simple and makes copying/editing an invitation a straightforward find-and-replace operation.
 
 <Note>
-Every section component must include `'use client'` at the top of the file because they use Framer Motion for scroll-triggered animations and, in some cases, browser APIs such as `window.open` and `useRef` on audio elements.
+Section components do **not** need a `'use client'` directive individually. They inherit the client context from the top-level `page.tsx`, which is declared `'use client'`. Components that use browser APIs directly — such as `AudioControl` (`useRef`, `useEffect`) or `Confirm` (`window.open`) — do include `'use client'` as a safeguard, but it is not required for components that only use Framer Motion.
 </Note>
 
 ---
@@ -18,8 +18,6 @@ The `Header` is the first section every guest sees. It occupies a full viewport 
 
 ```tsx
 // src/app/quinces/daniela/components/Header.tsx
-"use client";
-
 import { motion } from "framer-motion";
 import { notoSerif, pinyion, playFair } from "./Fonts";
 import { animation01, animation02, animation03, animation04 } from "./Animations";
@@ -65,6 +63,16 @@ export default function Header() {
       </motion.p>
 
       <motion.p
+        className={`${notoSerif.className} mx-10 mt-1 text-center text-xs z-20 font-bolder tracking-widest text-zinc-900`}
+        style={{ textShadow: "0px 1px 1px rgba(255,255,255, 1)" }}
+        variants={animation03}
+        initial="hidden"
+        whileInView="visible"
+      >
+        CELEBRA CONMIGO EN ESTE DÍA TAN ESPECIAL
+      </motion.p>
+
+      <motion.p
         className={`${playFair.className} z-20 flex items-center mt-3 font-bold text-yellow-400`}
         variants={animation04}
         initial="hidden"
@@ -100,8 +108,6 @@ The `Ceremony` section shows the church or ceremony venue. It uses a blurred `Ca
 
 ```tsx
 // src/app/quinces/daniela/components/Ceremony.tsx (key excerpt)
-"use client";
-
 export default function Ceremony() {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
@@ -165,8 +171,6 @@ To customise: replace the venue name, street address, date/time, avatar `src`, a
 
 ```tsx
 // src/app/quinces/daniela/components/Reception.tsx (key excerpt)
-"use client";
-
 export default function Reception() {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
@@ -228,8 +232,6 @@ export default function Reception() {
 
 ```tsx
 // src/app/quinces/daniela/components/GodParents.tsx (key excerpt)
-"use client";
-
 export default function GodParents() {
   return (
     <section
@@ -286,7 +288,10 @@ Add a new `<div>` inside `<Carousel>` for each godparent pair. There is no hard 
 
 ```tsx
 // src/app/quinces/gabriela/components/DressCode.tsx (key excerpt)
-"use client";
+import { motion } from "framer-motion";
+import { Card, CardBody } from "@nextui-org/react";
+import { greatVibes, notoSans } from "./Fonts";
+import { animation01, animation06 } from "./Animations";
 
 export default function DressCode() {
   return (
@@ -303,6 +308,11 @@ export default function DressCode() {
           >
             Codigo de Vestimenta
           </motion.h1>
+
+          {/* Decorative SVG divider — animated with animation06 */}
+          <motion.div variants={animation06} initial="hidden" whileInView="visible">
+            {/* inline SVG ornament */}
+          </motion.div>
 
           {/* Women */}
           <div className="flex items-center flex-col justify-center pt-10">
@@ -365,8 +375,10 @@ Replace the text labels ("Semi-Formal") with the actual dress code for the event
 
 ```tsx
 // src/app/quinces/daniela/components/Confirm.tsx (key excerpt)
-"use client";
-
+import { motion } from "framer-motion";
+import { aref, pinyion } from "./Fonts";
+import { animation01, animation03, animation04, animation06 } from "./Animations";
+import { Button, Card, CardBody } from "@nextui-org/react";
 import { FaPhoneAlt, FaWhatsapp } from "react-icons/fa";
 
 export default function Confirm() {
@@ -385,9 +397,22 @@ export default function Confirm() {
             Asistencia
           </motion.h1>
 
+          {/* Decorative SVG divider — animated with animation06 */}
+          <motion.div variants={animation06} initial="hidden" whileInView="visible">
+            {/* inline SVG ornament */}
+          </motion.div>
+
           <motion.p className={`${aref.className} text-center mt-10 pb-2 px-5 max-w-md`}
             variants={animation03} initial="hidden" whileInView="visible">
             Espero que puedas venir a compartir con nosotros este día inolvidable.
+          </motion.p>
+          <motion.p className={`${aref.className} text-center p-2`}
+            variants={animation03} initial="hidden" whileInView="visible">
+            Favor de confirmar tu presencia.
+          </motion.p>
+          <motion.p className={`${aref.className} text-center p-2`}
+            variants={animation04} initial="hidden" whileInView="visible">
+            ¡Muchas Gracias!
           </motion.p>
 
           <motion.div className="pt-5"
@@ -432,8 +457,6 @@ Replace the `wa.link` short URL with a new WhatsApp link for each invitation. Ge
 
 ```tsx
 // src/app/quinces/daniela/components/AudioControl.tsx
-"use client";
-
 import { FaVolumeUp, FaVolumeOff } from "react-icons/fa";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
