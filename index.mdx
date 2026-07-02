@@ -1,20 +1,78 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "Invitaciones Digitales: Personalized Digital Invitations Platform"
+sidebarTitle: "Home"
+description: "Build and deploy beautiful, animated digital invitations for weddings, quinceañeras, baptisms, graduations, and celebrations using Next.js."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+Invitaciones Digitales is a Next.js static-export platform that powers fully personalized digital invitations served at [invitaciones.unaideamas.com](https://invitaciones.unaideamas.com). Each invitation is a standalone web experience composed of animated section components, photo galleries, background music, countdown timers, RSVP flows, and gift registries — all built with TypeScript and deployed as a static site.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Introduction" icon="book-open" href="/introduction">
+    Understand the platform architecture, supported event types, and how invitations are structured.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Run the development server and create your first invitation in minutes.
+  </Card>
+  <Card title="Project Structure" icon="folder-tree" href="/project-structure">
+    Explore the directory layout, route conventions, and where to place assets.
+  </Card>
+  <Card title="Building Invitations" icon="hammer" href="/guide/creating-an-invitation">
+    Step-by-step guide to scaffolding a new invitation from scratch.
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## Invitation Categories
+
+Every invitation belongs to one of five categories, each with its own URL namespace and set of real-world examples already in the codebase.
+
+<CardGroup cols={3}>
+  <Card title="Weddings" icon="ring" href="/categories/weddings">
+    `/bodas/[couple]` — Multi-section wedding invitations with ceremony, reception, itinerary, and gift registry.
+  </Card>
+  <Card title="Quinceañeras" icon="crown" href="/categories/quinceaneras">
+    `/quinces/[name]` — XV Años celebrations with godparents, waltz itinerary, and dress code.
+  </Card>
+  <Card title="Baptisms" icon="droplet" href="/categories/baptisms">
+    `/bautizos/[name]` — Christening invitations with church location and gallery.
+  </Card>
+  <Card title="Graduations" icon="graduation-cap" href="/categories/graduations">
+    `/escolar/[name]` — School and university graduation events with countdown and venue map.
+  </Card>
+  <Card title="Celebrations" icon="cake-candles" href="/categories/celebrations">
+    `/festejos/[name]` — Birthdays, themed parties, and special events.
+  </Card>
+</CardGroup>
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Section Components" icon="puzzle-piece" href="/features/sections">
+    Composable sections — Header, Ceremony, Reception, Gallery, GodParents, DressCode, Gifts, and Confirm — assembled per invitation.
+  </Card>
+  <Card title="Animations" icon="wand-magic-sparkles" href="/features/animations">
+    Framer Motion presets and scroll-triggered entrance animations used across all sections.
+  </Card>
+  <Card title="Multimedia" icon="photo-film" href="/features/multimedia">
+    Photo galleries, video backgrounds, background audio, and canvas confetti effects.
+  </Card>
+  <Card title="RSVP & Gifts" icon="gift" href="/features/rsvp-gifts">
+    WhatsApp RSVP links, virtual gift registries with retailer integrations, and Google Maps locations.
+  </Card>
+</CardGroup>
+
+## Development Guide
+
+<CardGroup cols={2}>
+  <Card title="Creating an Invitation" icon="plus" href="/guide/creating-an-invitation">
+    Scaffold a new route, add section components, and wire up assets for a new event.
+  </Card>
+  <Card title="Section Components" icon="layer-group" href="/guide/section-components">
+    Full reference for every section component, its props, and how to compose them.
+  </Card>
+  <Card title="Fonts & Styling" icon="paintbrush" href="/guide/fonts-and-styling">
+    Use custom decorative fonts, Tailwind classes, and per-invitation CSS overrides.
+  </Card>
+  <Card title="Deployment" icon="cloud-arrow-up" href="/guide/deployment">
+    Build the static export and deploy via FTP using the GitHub Actions workflow.
+  </Card>
+</CardGroup>

@@ -1,0 +1,142 @@
+---
+title: "Deploying Invitaciones Digitales via GitHub Actions and FTP"
+sidebarTitle: "Deployment"
+description: "Build the static export and deploy to the hosting server automatically on every push to master using the GitHub Actions FTP workflow."
+---
+
+Invitaciones Digitales uses a fully automated deployment pipeline: every push to the `master` branch triggers a GitHub Actions workflow that installs dependencies, runs `next build`, and uploads the resulting static files directly to the production web server over FTP. There is no manual step required after a code change is merged — the site is live within minutes.
+
+## Build process
+
+The project uses a single build script defined in `package.json`:
+
+```json package.json (scripts)
+{
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  }
+}
+```
+
+Running `npm run build` executes `next build`, which — because `output: "export"` is set in `next.config.js` — generates a fully static export instead of a server-rendered application. All output is written to the `out/` directory:
+
+```
+out/
+├── index.html                          # Root landing page
+├── bodas/
+│   └── diana-ernesto/
+│       └── index.html                  # Wedding invitation page
+├── quinces/
+│   └── daniela/
+│       └── index.html                  # Quinceañera invitation page
+├── _next/
+│   ├── static/
+│   │   ├── css/                        # Compiled Tailwind CSS bundles
+│   │   └── chunks/                     # JavaScript code-split chunks
+│   └── ...
+└── img/                                # Copied from public/img/
+```
+
+Every invitation URL becomes a self-contained `index.html` file inside its own directory (due to `trailingSlash: true`). The entire `out/` folder is a portable, server-independent website.
+
+---
+
+## GitHub Actions workflow
+
+The deployment workflow is defined in `.github/workflows/master.yml`. It runs on every push to `master`, builds the site, and pushes the `out/` directory to the FTP server in a single job.
+
+```yaml .github/workflows/master.yml
+name: 🚀 Deploy static website
+on:
+  push:
+    branches:
+      - master
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚚 Descargar código
+        uses: actions/checkout@v4
+      - name: ➕ Instalar dependencias
+        run: npm ci
+      - name: ⭐ Build del sitio
+        run: npm run build
+      - name: 📂 Subir por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ftp.unaideamas.com
+          username: ${{ secrets.ftp_username }}
+          password: ${{ secrets.ftp_password }}
+          local-dir: out/
+          server-dir: /
+```
+
+### Workflow steps explained
+
+| Step | Action | What it does |
+|---|---|---|
+| Descargar código | `actions/checkout@v4` | Checks out the full repository onto the runner |
+| Instalar dependencias | `npm ci` | Installs exact dependency versions from `package-lock.json` |
+| Build del sitio | `npm run build` | Runs `next build` and writes static files to `out/` |
+| Subir por FTP | `SamKirkland/FTP-Deploy-Action@v4.3.5` | Syncs `out/` to the root of `ftp.unaideamas.com` |
+
+The `SamKirkland/FTP-Deploy-Action` action performs an incremental sync — it only uploads files that have changed since the last deployment, keeping transfer times short.
+
+<Tip>
+  The site is served at **`invitaciones.unaideamas.com`**. The domain and SSL certificate are configured on the FTP hosting server side — no changes to the repository or workflow are needed to update the domain.
+</Tip>
+
+<Note>
+  The top of `master.yml` contains a large commented-out block. This is a previous two-job version of the workflow that separated building and deploying into distinct jobs using `actions/upload-artifact` and `actions/download-artifact` to pass the `out/` directory between them. It was replaced by the current single-job flow, which is simpler and avoids the overhead of artifact storage for a build this size. The commented block is kept as a reference in case a multi-job approach is needed in the future (e.g., to add a test job between build and deploy).
+</Note>
+
+---
+
+## Setting up GitHub Secrets
+
+The FTP credentials are stored as encrypted GitHub Secrets and injected into the workflow at runtime. You must add them once per repository before the workflow can deploy successfully.
+
+<Steps>
+  <Step title="Open your repository settings">
+    Navigate to your GitHub repository, then click the **Settings** tab in the top navigation bar.
+  </Step>
+  <Step title="Go to Secrets and variables">
+    In the left sidebar, expand **Secrets and variables** and click **Actions**.
+  </Step>
+  <Step title="Add ftp_username">
+    Click **New repository secret**. Set the name to `ftp_username` and the value to your FTP account username for `ftp.unaideamas.com`. Click **Add secret**.
+  </Step>
+  <Step title="Add ftp_password">
+    Click **New repository secret** again. Set the name to `ftp_password` and the value to your FTP account password. Click **Add secret**.
+  </Step>
+  <Step title="Verify the workflow">
+    Push any commit to `master` (or re-run the latest workflow manually from the **Actions** tab) and confirm the **📂 Subir por FTP** step completes without errors.
+  </Step>
+</Steps>
+
+---
+
+## Manual deployment
+
+If you need to deploy without relying on GitHub Actions — for example, during local testing or when the CI runner is unavailable — you can build and upload the site manually.
+
+<Steps>
+  <Step title="Build the static export">
+    Run the build command from the project root:
+
+    ```bash
+    npm run build
+    ```
+
+    This generates the `out/` directory with all static assets.
+  </Step>
+  <Step title="Upload via FTP">
+    Connect to `ftp.unaideamas.com` with your FTP client (e.g., FileZilla, Cyberduck) using your `ftp_username` and `ftp_password` credentials. Upload the **contents** of the `out/` directory (not the folder itself) to the server root (`/`).
+  </Step>
+  <Step title="Verify the live site">
+    Open `https://invitaciones.unaideamas.com` in a browser and confirm the latest changes are reflected.
+  </Step>
+</Steps>

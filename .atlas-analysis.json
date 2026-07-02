@@ -1,0 +1,93 @@
+{
+  "projectType": "saas",
+  "projectName": "Invitaciones Digitales",
+  "projectDescription": "A Next.js static-export platform for creating and serving fully personalized digital invitations for weddings, quinceañeras, baptisms, graduations, and celebrations.",
+  "theme": "willow",
+  "primaryColor": "#7c7c7c",
+  "lightColor": "#080808",
+  "darkColor": "#c1c1c1",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Overview",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "project-structure"
+            ]
+          },
+          {
+            "group": "Invitation Categories",
+            "pages": [
+              "categories/weddings",
+              "categories/quinceaneras",
+              "categories/baptisms",
+              "categories/graduations",
+              "categories/celebrations"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/sections",
+              "features/animations",
+              "features/multimedia",
+              "features/rsvp-gifts"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Development Guide",
+        "groups": [
+          {
+            "group": "Building Invitations",
+            "pages": [
+              "guide/creating-an-invitation",
+              "guide/section-components",
+              "guide/fonts-and-styling",
+              "guide/assets-and-images"
+            ]
+          },
+          {
+            "group": "Configuration & Deployment",
+            "pages": [
+              "guide/configuration",
+              "guide/deployment",
+              "guide/routing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Five event categories: weddings (bodas), quinceañeras (quinces), baptisms (bautizos), school graduations (escolar), and general celebrations (festejos)",
+    "Fully animated section components using Framer Motion (Header, Ceremony, Reception, Gallery, GodParents, Confirm, Itinerary, DressCode, Gifts)",
+    "Interactive photo galleries using Swiper, Splide, react-photo-album, and yet-another-react-lightbox",
+    "Background music playback with AudioControl component per invitation",
+    "Animated countdown timers using @number-flow/react",
+    "RSVP confirmation via WhatsApp deep links",
+    "Virtual gift registries (mesa de regalos) with credit card and retailer integrations",
+    "Google Maps integration for venue locations",
+    "Smooth scrolling via Lenis and scroll-snap layout",
+    "Static export (output: export) deployed via FTP to invitaciones.unaideamas.com",
+    "Canvas confetti and celebratory visual effects",
+    "Dress code section with interactive display",
+    "Custom decorative font library (Blacksword, BrittanySignature, Pinyion, and others)"
+  ],
+  "publicApiSurface": [
+    "GET /bodas/[couple] — Wedding invitation page",
+    "GET /quinces/[name] — Quinceañera invitation page",
+    "GET /bautizos/[name] — Baptism invitation page",
+    "GET /escolar/[name] — School graduation invitation page",
+    "GET /festejos/[name] — General celebration invitation page",
+    "Section components: Header, Presentation, Ceremony, Reception, Itinerary, Gallery, GodParents, DressCode, Gifts, Confirm, AudioControl, FloatingButton",
+    "Animation presets exported from Animations.ts (animation01–animation06)",
+    "Font configurations exported from Fonts.ts",
+    "SmoothScroll wrapper component (@/components/SmoothScroll)"
+  ]
+}

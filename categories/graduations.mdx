@@ -1,0 +1,80 @@
+---
+title: "Graduation Invitations (Escolar) — School Events Guide"
+sidebarTitle: "Graduations"
+description: "School graduation invitation routes under /escolar/[name] cover primary schools, telebachilleratos, and COBAEV events with countdown timers and venue maps."
+---
+
+School graduation invitations on the platform serve the full spectrum of Mexico's educational levels — from kindergarten completions to COBAEV high-school graduations. All routes live under `/escolar/[name]`, where `[name]` is typically the school's official name or a short identifier. Like the quinceañera and wedding categories, escolar invitations use `@splidejs/react-splide` for slide-by-slide navigation, and each page opens with a full-screen opening modal that introduces the school, the generation cohort, and the ceremony date before admitting guests to the main invitation. The `cobaev-66` invitation, for example, uses a `size="full"` opening modal with a horizontal (`ltr`) Splide layout and six slides navigated with visible arrow buttons.
+
+## Available Graduation Invitations
+
+The following slugs currently exist under `/escolar/`:
+
+| Slug | Level | Route |
+|------|-------|-------|
+| `cobaev-66` | COBAEV (High School) | `/escolar/cobaev-66` |
+| `jardin-esperanza-osorio` | Jardín de Niños | `/escolar/jardin-esperanza-osorio` |
+| `jardin-maria-montessori` | Jardín de Niños | `/escolar/jardin-maria-montessori` |
+| `jardin-victoria-villarauz` | Jardín de Niños | `/escolar/jardin-victoria-villarauz` |
+| `primaria-arnulfo-perez-rivera` | Primaria | `/escolar/primaria-arnulfo-perez-rivera` |
+| `primaria-felipe-carrillo-puerto` | Primaria | `/escolar/primaria-felipe-carrillo-puerto` |
+| `primaria-francisco-madero` | Primaria | `/escolar/primaria-francisco-madero` |
+| `primaria-francisco-zarco` | Primaria | `/escolar/primaria-francisco-zarco` |
+| `primaria-heriberto-jara` | Primaria | `/escolar/primaria-heriberto-jara` |
+| `primaria-ignacio-altamirano` | Primaria | `/escolar/primaria-ignacio-altamirano` |
+| `primaria-netzahualcoyotl` | Primaria | `/escolar/primaria-netzahualcoyotl` |
+| `primaria-rosendo-leyva` | Primaria | `/escolar/primaria-rosendo-leyva` |
+| `ricardo-flores-magon` | Primaria/Telesecundaria | `/escolar/ricardo-flores-magon` |
+| `telebachillerato-buena-vista` | Telebachillerato | `/escolar/telebachillerato-buena-vista` |
+| `telebachillerato-jacarandas` | Telebachillerato | `/escolar/telebachillerato-jacarandas` |
+| `telebachillerato-las-trancas` | Telebachillerato | `/escolar/telebachillerato-las-trancas` |
+| `telesecundaria-21-marzo` | Telesecundaria | `/escolar/telesecundaria-21-marzo` |
+| `telesecundaria-luis-donaldo` | Telesecundaria | `/escolar/telesecundaria-luis-donaldo` |
+
+## School Level Variety
+
+The `/escolar/` category spans Mexico's full public-education hierarchy:
+
+- **Jardín de Niños (Kindergarten)** — preschool graduation ceremonies, typically featuring bright, playful color palettes and the children's generation portrait prominently in the invitation.
+- **Primaria (Elementary School)** — 6th-grade graduations, the most numerous level in the platform, with school-specific colors and the generation cohort name.
+- **Telesecundaria (Middle School)** — rural and semi-rural middle-school ceremonies serving communities with distance-education programs.
+- **Telebachillerato (High School)** — community-based upper secondary schools, similar in format to COBAEV but with a different SEP program identity.
+- **COBAEV (Colegio de Bachilleres del Estado de Veracruz)** — state high-school system invitations, such as `cobaev-66`, which use a cohort identifier (e.g. "2022B – 2025A") and a generation photo avatar in the opening modal.
+
+## Typical Sections for School Events
+
+<Steps>
+  <Step title="Header (with School Logo)">
+    The opening slide displays the school's official name, crest or logo, the graduating generation's year span, and the ceremony date — framing the invitation as an official institutional communication as much as a personal keepsake.
+  </Step>
+  <Step title="Countdown Timer">
+    A live JavaScript countdown displaying days, hours, minutes, and seconds remaining until the ceremony. This section adds dynamism and urgency for time-sensitive invitations distributed weeks in advance.
+  </Step>
+  <Step title="Location with Google Maps">
+    The ceremony venue — school auditorium, local stadium, or municipal event center — with an embedded or linked Google Maps view so parents and family members can navigate easily, especially for rural schools accessed via unfamiliar roads.
+  </Step>
+  <Step title="Gallery (Generation Photo)">
+    A group photo or individual portrait carousel of the graduating class, giving guests a visual connection to the students being celebrated. The `cobaev-66` opening modal uses a cropped generation photo as an `Avatar` component before the main invitation even loads.
+  </Step>
+  <Step title="AudioControl">
+    A floating music control button consistent with all other invitation categories, allowing guests to toggle a graduation-appropriate background track during their viewing.
+  </Step>
+</Steps>
+
+<Note>
+  The `/escolar/` directory does not currently contain an `escolar-2026/`
+  subdirectory — upcoming academic-year invitations are added as individual
+  named slugs directly under `/escolar/` following the same `[school-name]`
+  naming convention. New invitations for the 2025–2026 school year will appear
+  alongside existing entries as they are commissioned and built.
+</Note>
+
+<Tip>
+  Each school's logo should be placed at `public/img/escolar/[name]/logo.png`
+  so the `Header` component can load it via Next.js `<Image>` with the path
+  `/img/escolar/[name]/logo.png`. Keeping the logo as a PNG with a transparent
+  background ensures it renders cleanly over any colored or photographic slide
+  background. For the `cobaev-66` invitation, the generation class photo is
+  stored at `public/img/escolar/cobaev-66/generacion.jpeg` and is loaded
+  directly in the opening modal as a `@nextui-org/react` `Avatar` component.
+</Tip>

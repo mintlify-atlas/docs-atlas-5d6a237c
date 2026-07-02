@@ -1,0 +1,80 @@
+---
+title: "Invitaciones Digitales: Digital Invitation Platform Overview"
+sidebarTitle: "Introduction"
+description: "Invitaciones Digitales is a Next.js static-export app that delivers fully personalized animated digital invitations for five event categories."
+---
+
+Invitaciones Digitales is a Next.js 16 static-export platform that creates beautiful, fully animated digital invitations for Spanish-language celebrations. Each invitation is a standalone, personalized web experience — complete with photo galleries, countdown timers, RSVP sections, background music, and interactive maps — deployed and publicly accessible at [invitaciones.unaideamas.com](https://invitaciones.unaideamas.com).
+
+## The Problem It Solves
+
+Traditional paper invitations are expensive to print, impossible to update after distribution, and offer no interactivity. Invitaciones Digitales replaces them with rich, mobile-first web experiences that guests open instantly on any device. Couples, families, and schools get a shareable URL instead of an envelope — one that can include embedded video, animated countdowns, gift registries, and a live Google Maps pin, all without any app download.
+
+## Event Categories
+
+The platform organizes invitations into five event categories, each with its own URL namespace under the root domain.
+
+<CardGroup cols={2}>
+  <Card title="Bodas — Weddings" icon="heart">
+    Wedding invitations at `/bodas/[couple]/`. Includes ceremony and reception
+    details, dress code, gift registry, and a full photo gallery for the couple.
+  </Card>
+  <Card title="Quinceañeras — Quinces" icon="crown">
+    Quinceañera invitations at `/quinces/[name]/`. Features godparent listings,
+    animated presentations, gallery carousels, and RSVP confirmations.
+  </Card>
+  <Card title="Bautizos — Baptisms" icon="baby">
+    Baptism invitations at `/bautizos/[name]/`. Covers ceremony venue, godparents,
+    and celebration reception details in a soft, celebratory layout.
+  </Card>
+  <Card title="Escolar — Graduations" icon="graduation-cap">
+    School graduation invitations at `/escolar/[name]/`. Supports kindergartens,
+    primary schools, secondary schools, and high schools. A parallel
+    `/escolar-2026/` namespace covers upcoming 2026 ceremonies.
+  </Card>
+  <Card title="Festejos — Celebrations" icon="cake-candles">
+    General celebration invitations at `/festejos/[name]/`. Suitable for
+    birthdays, first communions, anniversaries, and other milestone events.
+  </Card>
+</CardGroup>
+
+## Technology Stack
+
+Invitaciones Digitales is built on a carefully chosen set of libraries that handle animation, media display, UI, and smooth scrolling.
+
+| Library | Version | Purpose |
+|---|---|---|
+| [Next.js](https://nextjs.org) | 16.2.6 | App Router, static export |
+| [React](https://react.dev) | 19.x | Component model |
+| [Framer Motion](https://www.framer.com/motion/) | 12.x | Section entrance animations |
+| [Swiper](https://swiperjs.com) | 12.x | Touch-friendly slide carousels |
+| [@splidejs/react-splide](https://splidejs.com) | 0.7.x | Alternative carousel/slider |
+| [react-photo-album](https://react-photo-album.com) | 3.x | Responsive photo grid layouts |
+| [yet-another-react-lightbox](https://yet-another-react-lightbox.com) | 3.x | Full-screen image lightbox |
+| [NextUI](https://nextui.org) | 2.x | Accessible UI components |
+| [Flowbite / flowbite-react](https://flowbite.com) | 4.x / 0.12.x | Additional UI elements |
+| [Tailwind CSS](https://tailwindcss.com) | 3.x | Utility-first styling |
+| [Lenis](https://lenis.darkroom.engineering) | 1.x | Smooth scroll behavior |
+| [canvas-confetti / react-canvas-confetti](https://github.com/catdad/canvas-confetti) | 2.x | Celebratory confetti effects |
+| [@number-flow/react](https://number-flow.barvian.me) | 0.6.x | Animated number counters |
+| [react-player](https://github.com/cookpete/react-player) | 2.x | Embedded video playback |
+| [react-icons](https://react-icons.github.io/react-icons/) | 5.x | Icon library |
+
+## How It Works
+
+Every invitation follows the same three-layer pattern:
+
+1. **Route** — Each invitation is a dedicated Next.js App Router route under its category, for example `src/app/quinces/daniela/`. The route's `page.tsx` renders a single root component (`<Main />`), which composes all invitation sections in order.
+
+2. **Components** — Each invitation ships its own `components/` folder containing isolated section files (`Header.tsx`, `Ceremony.tsx`, `Gallery.tsx`, `Confirm.tsx`, etc.), a shared `Animations.ts` file with Framer Motion variants, and a `Fonts.ts` file for per-invitation `next/font` configurations.
+
+3. **Assets** — Images, audio files, and other media for each invitation are stored in `public/img/[category]/[name]/`. For example, all photos for `daniela` live in `public/img/quinces/daniela/`. Custom decorative fonts shared across invitations are placed in `public/fonts/`.
+
+At build time, Next.js crawls every route and emits a static HTML file for each one into the `out/` directory. The result is a zero-server deployment that can be hosted on any static CDN.
+
+<Note>
+  All routes in this application produce static HTML at build time. There is no
+  server-side data fetching, no API routes, and no runtime Node.js process.
+  Invitation content (dates, names, venues, images) is hardcoded directly into
+  each route's component files. Updates require a new build and redeployment.
+</Note>

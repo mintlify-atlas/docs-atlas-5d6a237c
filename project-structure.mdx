@@ -1,0 +1,182 @@
+---
+title: "Project Structure and Directory Layout"
+sidebarTitle: "Project Structure"
+description: "Understand how the Invitaciones Digitales repository is organized — routes, components, assets, and configuration files."
+---
+
+The Invitaciones Digitales repository follows the Next.js App Router convention, with all application code under `src/` and all static assets under `public/`. Each event category maps to a top-level route folder inside `src/app/`, and every individual invitation is a self-contained sub-directory within its category. Configuration files (`next.config.js`, `tailwind.config.ts`, `tsconfig.json`) live at the project root alongside `package.json`.
+
+## Top-Level Directory Tree
+
+```text
+invitations/
+├── src/
+│   ├── app/
+│   │   ├── bautizos/        # Baptism invitations
+│   │   ├── bodas/           # Wedding invitations
+│   │   ├── escolar/         # School graduation invitations
+│   │   ├── escolar-2026/    # 2026 school graduations
+│   │   ├── festejos/        # General celebration invitations
+│   │   ├── quinces/         # Quinceañera invitations
+│   │   ├── globals.css
+│   │   ├── layout.tsx       # Root layout with Providers & SmoothScroll
+│   │   ├── page.tsx         # Landing/homepage
+│   │   └── provider.tsx
+│   └── components/
+│       └── SmoothScroll.tsx
+├── public/
+│   ├── fonts/               # Custom decorative fonts (.otf, .ttf)
+│   └── img/                 # Per-invitation image assets
+│       ├── bautizos/
+│       ├── bodas/
+│       ├── escolar/
+│       ├── festejos/
+│       └── quinces/
+├── next.config.js
+├── tailwind.config.ts
+├── tsconfig.json
+└── package.json
+```
+
+### Root layout (`src/app/layout.tsx`)
+
+The root layout wraps every page in the application with two providers:
+
+- **`<Providers>`** — Initializes NextUI's `NextUIProvider`, which supplies theme context and accessible component behavior to the entire component tree.
+- **`<SmoothScroll>`** — Wraps children with the [Lenis](https://lenis.darkroom.engineering) smooth-scroll library, giving every page a fluid, eased scroll experience. Lenis is instantiated in `src/components/SmoothScroll.tsx`.
+
+The root `<html>` element sets `lang="es"` (all content is in Spanish) and enables native CSS scroll-snapping with `scrollSnapType: "y mandatory"`.
+
+### Category-level routes
+
+Each category directory (e.g., `src/app/bodas/`) contains:
+
+- A `layout.tsx` for any category-wide layout needs.
+- A `page.tsx` that serves as a category index (listing or redirect).
+- One sub-directory per individual invitation.
+
+## Per-Invitation Structure
+
+Every individual invitation is a fully self-contained directory. Using `src/app/quinces/daniela/` as a representative example:
+
+```text
+src/app/quinces/daniela/
+├── components/
+│   ├── Animations.ts    # Framer Motion animation variants
+│   ├── AudioControl.tsx # Background music toggle button
+│   ├── Ceremony.tsx     # Ceremony venue & time section
+│   ├── Confirm.tsx      # RSVP / attendance confirmation section
+│   ├── FloatingButton.tsx # Floating WhatsApp / scroll-to-top button
+│   ├── Fonts.ts         # next/font configurations for this invitation
+│   ├── Gallery.tsx      # Photo gallery (react-photo-album + lightbox)
+│   ├── Gifts.tsx        # Gift registry / mesa de regalos section
+│   ├── GodParents.tsx   # Godparent listing section
+│   ├── Header.tsx       # Full-screen hero / opening section
+│   ├── Main.tsx         # Root component — composes all sections
+│   ├── NextJsImage.tsx  # next/image wrapper for react-photo-album
+│   ├── Presentation.tsx # Animated name/date presentation section
+│   └── Reception.tsx    # Reception venue & details section
+├── layout.tsx           # Invitation-level layout (metadata, fonts)
+├── page.tsx             # Entry point — renders <Main />
+└── styles.css           # Per-invitation CSS overrides & custom variables
+```
+
+### Key files explained
+
+<CardGroup cols={2}>
+  <Card title="page.tsx" icon="file-code">
+    The Next.js page entry point. It imports and renders the `<Main />`
+    component, keeping the route file minimal and delegating all composition
+    to the component layer.
+  </Card>
+  <Card title="Main.tsx" icon="layer-group">
+    The root composition component. It imports every section component
+    and renders them in the correct visual order, typically:
+    Header → Presentation → Ceremony → Reception → GodParents → Gallery → Gifts → Confirm.
+  </Card>
+  <Card title="Animations.ts" icon="bolt">
+    A plain TypeScript module that exports Framer Motion `Variants` objects
+    (e.g., `fadeInUp`, `staggerChildren`). All section components import
+    from this file to keep animation logic centralized and consistent.
+  </Card>
+  <Card title="Fonts.ts" icon="font">
+    Calls `next/font/local` or `next/font/google` to configure the decorative
+    typefaces used in this specific invitation. Font objects are exported and
+    applied as `className` props in the section components.
+  </Card>
+  <Card title="styles.css" icon="paintbrush">
+    Per-invitation CSS that overrides Tailwind defaults or sets custom CSS
+    variables (colors, gradients, spacing) unique to this invitation's visual
+    theme.
+  </Card>
+  <Card title="layout.tsx" icon="table-layout">
+    The invitation-level Next.js layout. Sets per-invitation `<Metadata>`
+    (title, Open Graph image, description) so each invitation has its own
+    social-preview card when shared on WhatsApp or iMessage.
+  </Card>
+</CardGroup>
+
+## Path Alias
+
+The project defines a single TypeScript path alias in `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
+}
+```
+
+This means any file can import from `src/` using the `@/` prefix instead of fragile relative paths. For example:
+
+```typescript
+// Instead of:
+import SmoothScroll from "../../../components/SmoothScroll";
+
+// You can write:
+import SmoothScroll from "@/components/SmoothScroll";
+```
+
+The alias is recognized by both the TypeScript compiler and Next.js's webpack/turbopack bundler.
+
+## Asset Conventions
+
+All static assets are served from the `public/` directory and referenced with absolute paths beginning with `/`.
+
+### Per-invitation images
+
+Images for each invitation follow this convention:
+
+```text
+public/img/[category]/[name]/
+```
+
+For example, all photos for the `daniela` quinceañera live in:
+
+```text
+public/img/quinces/daniela/
+```
+
+Inside that folder you will typically find hero images, gallery photos, and any background textures specific to that invitation. File names are referenced directly inside the invitation's component files.
+
+### Shared fonts
+
+Custom decorative fonts (`.otf`, `.ttf`) that are used across multiple invitations are stored in:
+
+```text
+public/fonts/
+```
+
+These are loaded via `next/font/local` in each invitation's `Fonts.ts` file, which constructs the proper `FontFace` configuration pointing to the `/fonts/` path.
+
+<Note>
+  The `escolar-2026` directory mirrors the layout and component structure of
+  `escolar` exactly, providing a dedicated namespace for the upcoming 2026
+  academic-year graduation ceremonies. New school invitations for 2026 should
+  be added under `src/app/escolar-2026/[school-name]/` and their assets placed
+  in `public/img/escolar/[school-name]/` following the same conventions as the
+  current `escolar` category.
+</Note>
